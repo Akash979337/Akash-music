@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0d12" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Akash! Music" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Akash! Music — Unified Music Player</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="device-shell">
+    <div class="app-root" id="appRoot">
+      <!-- Top Bar -->
+      <header class="top-bar">
+        <div class="brand-group">
+          <img src="icon.svg" alt="" class="brand-logo" width="28" height="28" />
+          <h1 class="top-title" id="topTitle">Akash! Music</h1>
+        </div>
+        <div class="top-actions">
+          <button type="button" class="icon-btn" id="btnQuickImport" aria-label="Import local audio" title="Add local audio">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+          </button>
+          <button type="button" class="icon-btn" id="btnQuickAddYT" aria-label="Add YouTube link" title="Add YouTube URL">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="5" width="20" height="14" rx="4" />
+              <polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Scrollable Views -->
+      <main class="views" id="views">
+        <!-- HOME -->
+        <section class="view is-active" data-view="home" aria-label="Home">
+          <div class="hero-card">
+            <div class="hero-text">
+              <span class="hero-eyebrow">All your music in one place</span>
+              <h2>Local · Drive · YouTube</h2>
+              <p>Play offline audio files, stream from Google Drive, or add YouTube tracks to mixed playlists.</p>
+            </div>
+            <div class="hero-actions">
+              <button type="button" class="pill-btn pill-primary" id="heroImportLocal">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+                Add Local Files
+              </button>
+              <button type="button" class="pill-btn pill-ghost" id="heroAddYT">Add YouTube URL</button>
+            </div>
+          </div>
+
+          <div class="quick-grid">
+            <button type="button" class="quick-tile" data-jump-filter="liked">
+              <span class="tile-icon tile-liked">♥</span>
+              <span class="tile-label">Liked</span>
+              <span class="tile-count" id="countLiked">0</span>
+            </button>
+            <button type="button" class="quick-tile" data-jump-filter="local">
+              <span class="tile-icon tile-local">♫</span>
+              <span class="tile-label">Local</span>
+              <span class="tile-count" id="countLocal">0</span>
+            </button>
+            <button type="button" class="quick-tile" data-jump-filter="drive">
+              <span class="tile-icon tile-drive">☁</span>
+              <span class="tile-label">Drive</span>
+              <span class="tile-count" id="countDrive">0</span>
+            </button>
+            <button type="button" class="quick-tile" data-jump-filter="youtube">
+              <span class="tile-icon tile-yt">▶</span>
+              <span class="tile-label">YouTube</span>
+              <span class="tile-count" id="countYT">0</span>
+            </button>
+          </div>
+
+          <div class="section-block" id="recentSection">
+            <div class="section-head">
+              <h3>Recently Played</h3>
+            </div>
+            <div class="track-list" id="recentList"></div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-head">
+              <h3>All Tracks</h3>
+              <button type="button" class="text-link" id="btnShuffleAll">Shuffle All</button>
+            </div>
+            <div class="track-list" id="homeTrackList"></div>
+          </div>
+        </section>
+
+        <!-- SEARCH -->
+        <section class="view" data-view="search" aria-label="Search">
+          <form class="search-bar" id="searchForm" role="search">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input type="search" id="searchInput" placeholder="Search Local, Drive, or YouTube..." autocomplete="off" />
+            <button type="button" class="search-clear" id="searchClear" hidden aria-label="Clear search">&times;</button>
+          </form>
+
+          <div class="filter-chips" id="searchFilters" role="tablist" aria-label="Search source filter">
+            <button type="button" class="chip is-active" data-source="all" role="tab" aria-selected="true">All</button>
+            <button type="button" class="chip" data-source="local" role="tab" aria-selected="false">Local</button>
+            <button type="button" class="chip" data-source="drive" role="tab" aria-selected="false">Drive</button>
+            <button type="button" class="chip" data-source="youtube" role="tab" aria-selected="false">YouTube</button>
+          </div>
+
+          <div class="search-status" id="searchStatus" hidden></div>
+          <div class="track-list" id="searchResults"></div>
+        </section>
+
+        <!-- LIBRARY -->
+        <section class="view" data-view="library" aria-label="Library">
+          <div class="section-head">
+            <h3>Playlists</h3>
+            <button type="button" class="pill-btn pill-small" id="btnNewPlaylist">+ New</button>
+          </div>
+          <div class="playlist-grid" id="playlistGrid"></div>
+
+          <div class="section-block" id="activePlaylistView" hidden>
+            <div class="section-head">
+              <div class="playlist-view-title">
+                <button type="button" class="icon-btn icon-btn-sm" id="btnBackLibrary" aria-label="Back to library">&larr;</button>
+                <h3 id="activePlaylistName">Playlist</h3>
+              </div>
+              <div class="inline-actions">
+                <button type="button" class="text-link" id="btnPlayPlaylist">Play</button>
+                <button type="button" class="text-link text-danger" id="btnDeletePlaylist">Delete</button>
+              </div>
+            </div>
+            <div class="track-list" id="activePlaylistTracks"></div>
+          </div>
+
+          <div class="section-block" id="libraryTracksSection">
+            <div class="filter-chips" id="libraryFilters">
+              <button type="button" class="chip is-active" data-lib-filter="all">All</button>
+              <button type="button" class="chip" data-lib-filter="liked">Liked</button>
+              <button type="button" class="chip" data-lib-filter="local">Local</button>
+              <button type="button" class="chip" data-lib-filter="drive">Drive</button>
+              <button type="button" class="chip" data-lib-filter="youtube">YouTube</button>
+            </div>
+            <div class="track-list" id="libraryTrackList"></div>
+          </div>
+        </section>
+
+        <!-- SOURCES / SETTINGS -->
+        <section class="view" data-view="sources" aria-label="Sources and Settings">
+          <div class="source-card">
+            <div class="source-card-head">
+              <span class="source-dot dot-local"></span>
+              <div>
+                <h3>Local Device Storage</h3>
+                <p>MP3, FLAC, WAV, M4A, OGG — stored offline in your browser via IndexedDB.</p>
+              </div>
+            </div>
+            <div class="source-card-actions">
+              <button type="button" class="pill-btn pill-primary" id="srcImportLocal">Import Audio Files</button>
+              <span class="meta-label" id="localStatus">0 imported</span>
+            </div>
+          </div>
+
+          <div class="source-card">
+            <div class="source-card-head">
+              <span class="source-dot dot-drive"></span>
+              <div>
+                <h3>Google Drive</h3>
+                <p>Connect using your Google OAuth Web Client ID (<code>drive.readonly</code> scope) to list and stream your cloud audio files.</p>
+              </div>
+            </div>
+            <label class="field">
+              <span>Google OAuth Client ID</span>
+              <input type="text" id="driveClientId" placeholder="123456-xxxx.apps.googleusercontent.com" autocomplete="off" />
+            </label>
+            <div class="source-card-actions">
+              <button type="button" class="pill-btn pill-primary" id="btnConnectDrive">Connect &amp; Sync</button>
+              <button type="button" class="pill-btn pill-ghost" id="btnDisconnectDrive" hidden>Disconnect</button>
+              <span class="meta-label" id="driveStatus">Not connected</span>
+            </div>
+          </div>
+
+          <div class="source-card">
+            <div class="source-card-head">
+              <span class="source-dot dot-yt"></span>
+              <div>
+                <h3>YouTube &amp; YT Music</h3>
+                <p>Paste any <code>youtube.com</code>, <code>youtu.be</code>, or <code>music.youtube.com</code> link with zero setup. With YT Premium, tap <strong>Open in YT Music</strong> while playing for full background &amp; lock-screen play.</p>
+              </div>
+            </div>
+            <label class="field">
+              <span>YouTube Data API v3 Key</span>
+              <input type="password" id="ytApiKey" placeholder="AIzaSy..." autocomplete="off" />
+            </label>
+            <div class="source-card-actions">
+              <button type="button" class="pill-btn pill-primary" id="btnSaveYtKey">Save Key</button>
+              <button type="button" class="pill-btn pill-ghost" id="btnVerifyYtKey">Verify Key</button>
+              <button type="button" class="pill-btn pill-ghost" id="srcAddYT">Add Link</button>
+              <a class="pill-btn pill-ghost" href="https://music.youtube.com" target="_blank" rel="noopener noreferrer">Open YT Music</a>
+              <span class="meta-label" id="ytStatus">URL mode active</span>
+            </div>
+            <label class="field">
+              <span>Import YouTube / YT Music Playlist (needs API key)</span>
+              <div class="inline-form">
+                <input type="text" id="ytPlaylistUrl" placeholder="https://music.youtube.com/playlist?list=..." autocomplete="off" />
+                <button type="button" class="pill-btn pill-ghost" id="btnImportYtPlaylist">Import</button>
+              </div>
+            </label>
+            <details class="setup-details">
+              <summary>How to get a free YT Data API key</summary>
+              <ol>
+                <li>Open <strong>console.cloud.google.com</strong> and create/select a project.</li>
+                <li>Go to <strong>APIs &amp; Services &rarr; Library</strong>, search <strong>YouTube Data API v3</strong>, and click <strong>Enable</strong>.</li>
+                <li>Go to <strong>Credentials &rarr; Create Credentials &rarr; API key</strong>.</li>
+                <li>Paste the key above and tap <strong>Save Key</strong> &rarr; <strong>Verify Key</strong>.</li>
+              </ol>
+            </details>
+          </div>
+
+          <div class="source-card">
+            <div class="source-card-head">
+              <span class="source-dot dot-app"></span>
+              <div>
+                <h3>Playback &amp; App Info</h3>
+                <p>Media Session lock-screen controls are enabled automatically for Local and Drive audio. API keys stay strictly on this device.</p>
+              </div>
+            </div>
+            <div class="source-card-actions">
+              <button type="button" class="pill-btn pill-ghost" id="btnResetDemo">Restore Demo Tracks</button>
+              <button type="button" class="pill-btn pill-danger-ghost" id="btnClearData">Clear Local Data</button>
+            </div>
+          </div>
+
+          <div class="tip-box">
+            <strong>Install on your phone:</strong> Host this folder on HTTPS (e.g. GitHub Pages or Netlify), open it in Chrome/Safari, and tap <em>Add to Home Screen</em>.
+          </div>
+        </section>
+      </main>
+
+      <!-- Persistent Mini-Player -->
+      <div class="mini-player" id="miniPlayer" hidden role="region" aria-label="Mini player">
+        <div class="mini-progress" id="miniProgress"></div>
+        <button type="button" class="mini-main" id="miniExpand" aria-label="Open now playing">
+          <div class="mini-art" id="miniArt">♫</div>
+          <div class="mini-meta">
+            <div class="mini-title-row">
+              <span class="mini-title" id="miniTitle">Nothing playing</span>
+              <span class="badge" id="miniBadge">LOCAL</span>
+            </div>
+            <span class="mini-artist" id="miniArtist">Pick a track to start</span>
+          </div>
+        </button>
+        <div class="mini-controls">
+          <button type="button" class="icon-btn" id="miniPlayBtn" aria-label="Play or pause">
+            <svg class="ic-play" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4" /></svg>
+            <svg class="ic-pause" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1" /><rect x="14" y="4" width="4" height="16" rx="1" /></svg>
+          </button>
+          <button type="button" class="icon-btn" id="miniNextBtn" aria-label="Next track">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5 4 15 12 5 20 5 4" /><rect x="17" y="4" width="2.5" height="16" rx="1" /></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Navigation -->
+      <nav class="bottom-nav" aria-label="Main navigation">
+        <button type="button" class="nav-btn is-active" data-nav="home" aria-current="page">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></svg>
+          <span>Home</span>
+        </button>
+        <button type="button" class="nav-btn" data-nav="search">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+          <span>Search</span>
+        </button>
+        <button type="button" class="nav-btn" data-nav="library">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>
+          <span>Library</span>
+        </button>
+        <button type="button" class="nav-btn" data-nav="sources">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg>
+          <span>Sources</span>
+        </button>
+      </nav>
+
+      <!-- Full-Screen Now Playing Sheet -->
+      <div class="now-playing" id="nowPlaying" hidden aria-modal="true" role="dialog" aria-label="Now Playing">
+        <div class="np-glow" id="npGlow"></div>
+        <header class="np-header">
+          <button type="button" class="icon-btn" id="npClose" aria-label="Collapse player">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
+          </button>
+          <div class="np-header-mid">
+            <span class="np-context">Now Playing</span>
+            <span class="badge" id="npBadge">LOCAL</span>
+          </div>
+          <button type="button" class="icon-btn" id="npAddToPlaylist" aria-label="Add to playlist" title="Add to playlist">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" /><line x1="8" y1="18" x2="15" y2="18" /><line x1="19" y1="15" x2="19" y2="21" /><line x1="16" y1="18" x2="22" y2="18" /></svg>
+          </button>
+        </header>
+
+        <div class="np-stage">
+          <div class="np-art" id="npArt">
+            <span class="np-art-glyph" id="npArtGlyph">♫</span>
+            <div class="np-eq" id="npEq" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+          </div>
+          <div class="yt-frame-wrap" id="ytFrameWrap" hidden>
+            <div id="ytPlayerMount"></div>
+          </div>
+        </div>
+
+        <div class="np-info-row">
+          <div class="np-meta">
+            <h2 id="npTitle">Track Title</h2>
+            <p id="npArtist">Artist</p>
+          </div>
+          <button type="button" class="icon-btn np-like-btn" id="npLikeBtn" aria-label="Toggle favorite">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z" /></svg>
+          </button>
+        </div>
+
+        <div class="np-seek">
+          <input type="range" id="seekBar" min="0" max="100" value="0" step="0.1" aria-label="Seek track position" />
+          <div class="np-times">
+            <span id="timeCurrent">0:00</span>
+            <span id="timeDuration">0:00</span>
+          </div>
+        </div>
+
+        <div class="np-controls">
+          <button type="button" class="icon-btn np-ctrl-sm" id="btnShuffle" aria-label="Shuffle">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8" /><line x1="4" y1="20" x2="21" y2="3" /><polyline points="21 16 21 21 16 21" /><line x1="15" y1="15" x2="21" y2="21" /><line x1="4" y1="4" x2="9" y2="9" /></svg>
+          </button>
+          <button type="button" class="icon-btn np-ctrl-md" id="btnPrev" aria-label="Previous track">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="19 20 9 12 19 4 19 20" /><rect x="5" y="4" width="2.5" height="16" rx="1" /></svg>
+          </button>
+          <button type="button" class="np-play-btn" id="btnPlayPause" aria-label="Play or pause">
+            <svg class="ic-play" width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="7 4 20 12 7 20 7 4" /></svg>
+            <svg class="ic-pause" width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4.5" height="16" rx="1.2" /><rect x="13.5" y="4" width="4.5" height="16" rx="1.2" /></svg>
+          </button>
+          <button type="button" class="icon-btn np-ctrl-md" id="btnNext" aria-label="Next track">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5 4 15 12 5 20 5 4" /><rect x="16.5" y="4" width="2.5" height="16" rx="1" /></svg>
+          </button>
+          <button type="button" class="icon-btn np-ctrl-sm" id="btnRepeat" aria-label="Repeat mode">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9" /><path d="M3 11V9a4 4 0 0 1 4-4h14" /><polyline points="7 23 3 19 7 15" /><path d="M21 13v2a4 4 0 0 1-4 4H3" /></svg>
+            <span class="repeat-one-dot" id="repeatOneDot" hidden>1</span>
+          </button>
+        </div>
+
+        <div class="np-footer-tools">
+          <button type="button" class="tool-chip" id="btnSpeed">1× Speed</button>
+          <button type="button" class="tool-chip" id="btnSleep">Sleep Off</button>
+          <button type="button" class="tool-chip" id="btnQueueToggle">Queue</button>
+        </div>
+        <div class="yt-open-bar" id="ytOpenBar" hidden>
+          <a class="tool-chip yt-open-chip" id="ytOpenMusic" href="https://music.youtube.com" target="_blank" rel="noopener noreferrer">↗ Open in YT Music</a>
+          <a class="tool-chip yt-open-chip" id="ytOpenVideo" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer">↗ Open in YouTube</a>
+        </div>
+        <p class="yt-note" id="ytNote" hidden>In-app YouTube embeds pause when locked on mobile. Tap <strong>Open in YT Music</strong> to use your YT Premium background playback.</p>
+      </div>
+
+      <!-- Queue Drawer -->
+      <div class="sheet-backdrop" id="queueSheet" hidden>
+        <div class="sheet" role="dialog" aria-modal="true" aria-label="Up Next Queue">
+          <div class="sheet-head">
+            <h3>Up Next Queue</h3>
+            <button type="button" class="icon-btn icon-btn-sm" id="closeQueue" aria-label="Close queue">&times;</button>
+          </div>
+          <div class="track-list" id="queueList"></div>
+        </div>
+      </div>
+
+      <!-- Playlist Picker / Create Modal -->
+      <div class="sheet-backdrop" id="playlistSheet" hidden>
+        <div class="sheet" role="dialog" aria-modal="true" aria-label="Playlists">
+          <div class="sheet-head">
+            <h3 id="playlistSheetTitle">Add to Playlist</h3>
+            <button type="button" class="icon-btn icon-btn-sm" id="closePlaylistSheet" aria-label="Close">&times;</button>
+          </div>
+          <form class="inline-form" id="createPlaylistForm">
+            <input type="text" id="newPlaylistName" placeholder="New playlist name..." maxlength="40" required />
+            <button type="submit" class="pill-btn pill-primary">Create</button>
+          </form>
+          <div class="track-list" id="playlistPickerList"></div>
+        </div>
+      </div>
+
+      <!-- Add YouTube URL Modal -->
+      <div class="sheet-backdrop" id="ytModal" hidden>
+        <div class="sheet" role="dialog" aria-modal="true" aria-label="Add YouTube Track">
+          <div class="sheet-head">
+            <h3>Add YouTube URL</h3>
+            <button type="button" class="icon-btn icon-btn-sm" id="closeYtModal" aria-label="Close">&times;</button>
+          </div>
+          <form class="modal-form" id="addYtForm">
+            <label class="field">
+              <span>YouTube / YT Music Link or Video ID</span>
+              <input type="text" id="ytUrlInput" placeholder="https://music.youtube.com/watch?v=..." required autocomplete="off" />
+            </label>
+            <label class="field">
+              <span>Title (auto-filled if YT API key is set)</span>
+              <input type="text" id="ytTitleInput" placeholder="Leave blank to auto-fetch" autocomplete="off" />
+            </label>
+            <label class="field">
+              <span>Artist / Channel (auto-filled if YT API key is set)</span>
+              <input type="text" id="ytArtistInput" placeholder="Leave blank to auto-fetch" autocomplete="off" />
+            </label>
+            <button type="submit" class="pill-btn pill-primary full-width">Add &amp; Play</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Hidden inputs & audio engine -->
+      <input type="file" id="localFileInput" accept="audio/*" multiple hidden />
+      <audio id="audioEngine" preload="metadata"></audio>
+
+      <!-- Toast -->
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
