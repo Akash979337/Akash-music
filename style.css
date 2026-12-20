@@ -1313,3 +1313,36 @@ input {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
 }
+
+/* Music discovery and search suggestions */
+.discover-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 0 10px;
+  scrollbar-width: none;
+}
+.discover-chips::-webkit-scrollbar { display: none; }
+.search-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 9px 2px 3px;
+}
+.search-suggestions[hidden] { display: none; }
+.suggestion-chip {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 8px 12px;
+  font: inherit;
+  font-size: .78rem;
+  cursor: pointer;
+}
+.suggestion-chip:active { transform: scale(.97); }
+.discover-section .section-head { margin-bottom: 10px; }
+@media (max-width: 520px) {
+  .discover-chips { margin-right: -2px; }
+  .suggestion-chip { min-height: 36px; }
+}

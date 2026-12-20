@@ -83,6 +83,23 @@
             </button>
           </div>
 
+          <div class="section-block discover-section">
+            <div class="section-head">
+              <h3>Discover music</h3>
+              <button type="button" class="text-link" id="btnRefreshDiscover">Refresh</button>
+            </div>
+            <div class="discover-chips" id="discoverChips" aria-label="Music discovery categories">
+              <button type="button" class="chip" data-discover="Hindi indie songs">Hindi Indie</button>
+              <button type="button" class="chip" data-discover="Bollywood latest hits">Bollywood Hits</button>
+              <button type="button" class="chip" data-discover="Punjabi hits">Punjabi</button>
+              <button type="button" class="chip" data-discover="lofi chill music">Lo-fi</button>
+              <button type="button" class="chip" data-discover="English pop hits">English Pop</button>
+            </div>
+            <div class="track-list" id="discoverList">
+              <div class="empty-state">Choose a category or tap Refresh to discover music from YouTube.</div>
+            </div>
+          </div>
+
           <div class="section-block" id="recentSection">
             <div class="section-head">
               <h3>Recently Played</h3>
@@ -109,6 +126,8 @@
             <input type="search" id="searchInput" placeholder="Search Local, Drive, or YouTube..." autocomplete="off" />
             <button type="button" class="search-clear" id="searchClear" hidden aria-label="Clear search">&times;</button>
           </form>
+
+          <div class="search-suggestions" id="searchSuggestions" hidden aria-label="Search suggestions"></div>
 
           <div class="filter-chips" id="searchFilters" role="tablist" aria-label="Search source filter">
             <button type="button" class="chip is-active" data-source="all" role="tab" aria-selected="true">All</button>

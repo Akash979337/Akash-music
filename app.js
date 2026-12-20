@@ -10,6 +10,8 @@
     recent: "pulseplay_recent_v1",
     settings: "pulseplay_settings_v1",
     demoDisabled: "pulseplay_demo_disabled_v1",
+    searchHistory: "pulseplay_search_history_v1",
+    discoverCache: "pulseplay_discover_cache_v1",
   };
 
   const IDB_NAME = "pulseplay-db";
@@ -197,6 +199,9 @@
     activeView: "home",
     searchFilter: "all",
     searchRemoteResults: [],
+    searchHistory: readLS(STORAGE.searchHistory, []),
+    discoverResults: readLS(STORAGE.discoverCache, []),
+    searchRequestId: 0,
     libraryFilter: "all",
     activePlaylistId: null,
     playlistModalTrackId: null,
@@ -244,6 +249,10 @@
     searchFilters: $("searchFilters"),
     searchStatus: $("searchStatus"),
     searchResults: $("searchResults"),
+    searchSuggestions: $("searchSuggestions"),
+    discoverList: $("discoverList"),
+    discoverChips: $("discoverChips"),
+    btnRefreshDiscover: $("btnRefreshDiscover"),
 
     playlistGrid: $("playlistGrid"),
     activePlaylistView: $("activePlaylistView"),
@@ -1152,6 +1161,68 @@
       });
   }
 
+  function rememberSearch(query) {
+    const clean = query.trim().replace(/\s+/g, " ");
+    if (!clean) return;
+    state.searchHistory = [clean, ...state.searchHistory.filter((x) => x.toLowerCase() !== clean.toLowerCase())].slice(0, 8);
+    writeLS(STORAGE.searchHistory, state.searchHistory);
+  }
+
+  function renderSearchSuggestions(query = "") {
+    const q = query.trim().toLowerCase();
+    const popular = ["Arijit Singh", "A.R. Rahman", "Shreya Ghoshal", "Punjabi hits", "Hindi romantic songs", "English pop", "lofi chill"];
+    const source = q
+      ? [...state.searchHistory, ...popular].filter((x) => x.toLowerCase().includes(q))
+      : state.searchHistory;
+    const suggestions = [...new Set(source)].slice(0, 6);
+    els.searchSuggestions.innerHTML = "";
+    if (!suggestions.length) {
+      els.searchSuggestions.hidden = true;
+      return;
+    }
+    suggestions.forEach((value) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "suggestion-chip";
+      button.textContent = `⌕  ${value}`;
+      button.addEventListener("click", () => {
+        els.searchInput.value = value;
+        els.searchSuggestions.hidden = true;
+        els.searchForm.requestSubmit();
+      });
+      els.searchSuggestions.appendChild(button);
+    });
+    els.searchSuggestions.hidden = false;
+  }
+
+  async function discoverYouTube(query) {
+    if (!state.settings.ytApiKey.trim()) {
+      showToast("Add your YouTube API key in Sources to discover music.");
+      return;
+    }
+    els.discoverList.innerHTML = '<div class="empty-state">Finding music for you…</div>';
+    try {
+      const results = await searchYouTubeAPI(query);
+      state.discoverResults = results;
+      writeLS(STORAGE.discoverCache, results);
+      renderList(els.discoverList, results, "No recommendations found. Try another category.");
+    } catch (err) {
+      els.discoverList.innerHTML = "";
+      const message = document.createElement("div");
+      message.className = "empty-state";
+      message.textContent = err.message || "Could not load recommendations.";
+      els.discoverList.appendChild(message);
+    }
+  }
+
+  function refreshPersonalDiscover() {
+    const seed = state.currentTrack || state.recentIds.map(findTrackById).find(Boolean);
+    const query = seed
+      ? `${seed.artist || seed.title} similar songs`
+      : "popular Hindi music hits";
+    discoverYouTube(query);
+  }
+
   async function importYouTubePlaylist(rawInput) {
     const playlistId = extractYouTubePlaylistId(rawInput);
     if (!playlistId) {
@@ -1425,6 +1496,9 @@
     els.countLocal.textContent = String(state.localTracks.length + state.demoTracks.length);
     els.countDrive.textContent = String(state.driveTracks.length);
     els.countYT.textContent = String(state.ytTracks.length);
+    if (state.discoverResults.length) {
+      renderList(els.discoverList, state.discoverResults, "Choose a category to discover music.");
+    }
 
     const recent = state.recentIds.map(findTrackById).filter(Boolean).slice(0, 4);
     els.recentSection.hidden = recent.length === 0;
@@ -1734,12 +1808,20 @@
     state.searchRemoteResults = [];
     els.searchStatus.hidden = true;
     renderSearch();
+    renderSearchSuggestions(els.searchInput.value);
+  });
+  els.searchInput.addEventListener("focus", () => renderSearchSuggestions(els.searchInput.value));
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest("#searchForm") && !event.target.closest("#searchSuggestions")) {
+      els.searchSuggestions.hidden = true;
+    }
   });
 
   els.searchClear.addEventListener("click", () => {
     els.searchInput.value = "";
     state.searchRemoteResults = [];
     els.searchStatus.hidden = true;
+    els.searchSuggestions.hidden = true;
     renderSearch();
   });
 
@@ -1751,13 +1833,17 @@
     ) {
       return;
     }
+    const requestId = ++state.searchRequestId;
     els.searchStatus.hidden = false;
     els.searchStatus.textContent = "Searching YouTube...";
     try {
-      state.searchRemoteResults = await searchYouTubeAPI(q);
-      els.searchStatus.textContent = `Showing ${state.searchRemoteResults.length} YouTube results`;
+      const results = await searchYouTubeAPI(q);
+      if (requestId !== state.searchRequestId) return;
+      state.searchRemoteResults = results;
+      els.searchStatus.textContent = `Showing ${results.length} YouTube results`;
       renderSearch();
     } catch (err) {
+      if (requestId !== state.searchRequestId) return;
       els.searchStatus.textContent = err.message || "YouTube search failed — check your API key.";
     }
   }
@@ -1766,9 +1852,17 @@
     e.preventDefault();
     const q = els.searchInput.value.trim();
     if (!q) return;
+    rememberSearch(q);
+    els.searchSuggestions.hidden = true;
     renderSearch();
     await runYouTubeSearch(q);
   });
+
+  els.discoverChips.addEventListener("click", (event) => {
+    const chip = event.target.closest("[data-discover]");
+    if (chip) discoverYouTube(chip.dataset.discover);
+  });
+  els.btnRefreshDiscover.addEventListener("click", refreshPersonalDiscover);
 
   els.searchFilters.addEventListener("click", (e) => {
     const chip = e.target.closest(".chip");
